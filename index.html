@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://unpkg.com; connect-src 'self' https: http://localhost:*; object-src 'none'; base-uri 'self'">
+  <title>Monitor de Atividade Sísmica</title>
+  <meta name="description" content="Sismos em tempo quase real com dados do USGS.">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Monitor Sísmico</h1>
+      <p id="updated" aria-live="polite">Carregando dados do USGS…</p>
+    </div>
+    <button id="refresh" class="btn" type="button">Atualizar</button>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+  <div id="update-bar" class="bar" hidden>
+    <span>Nova versão disponível.</span>
+    <button id="apply-update" class="btn primary" type="button">Atualizar app</button>
+  </div>
+  <div id="install-bar" class="bar" hidden>
+    <span>Instalar na tela inicial?</span>
+    <span class="row">
+      <button id="install-dismiss" class="btn" type="button">Agora não</button>
+      <button id="install" class="btn primary" type="button">Instalar</button>
+    </span>
+  </div>
+
+  <section id="filters" class="filters" aria-label="Filtros">
+    <label>Período
+      <select id="f-window">
+        <option value="hour">1 hora</option><option value="day" selected>24 horas</option>
+        <option value="week">7 dias</option><option value="month">30 dias</option>
+      </select>
+    </label>
+    <label>Magnitude
+      <select id="f-mag">
+        <option value="0">Todas</option><option value="1">≥ 1,0</option><option value="2.5" selected>≥ 2,5</option>
+        <option value="4.5">≥ 4,5</option><option value="6">≥ 6,0</option>
+      </select>
+    </label>
+    <label>Ordenar
+      <select id="f-sort">
+        <option value="time">Recentes</option><option value="mag">Magnitude</option><option value="dist">Proximidade</option>
+      </select>
+    </label>
+    <label>Raio
+      <select id="f-radius">
+        <option value="0">Mundo</option><option value="250">250 km</option><option value="1000">1.000 km</option>
+        <option value="3000">3.000 km</option>
+      </select>
+    </label>
+    <input id="f-search" type="search" placeholder="Buscar local (nomes em inglês, ex.: Chile)" aria-label="Buscar por local">
+  </section>
+
+  <main>
+    <section id="view-list" class="view">
+      <p id="count" class="muted"></p>
+      <ul id="list" class="list"></ul>
+      <button id="more" class="btn wide" type="button" hidden>Mostrar mais</button>
+    </section>
+
+    <section id="view-map" class="view" hidden>
+      <p id="map-note" class="muted" hidden></p>
+      <div id="map" role="application" aria-label="Mapa de epicentros"></div>
+      <p class="legend muted">Cor por magnitude:
+        <i style="--c:#60a5fa"></i>&lt;2,5 <i style="--c:#facc15"></i>2,5–4,4
+        <i style="--c:#fb923c"></i>4,5–5,9 <i style="--c:#ef4444"></i>≥6</p>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="card">
+        <h2>Alertas de sismos</h2>
+        <label class="field">Magnitude mínima do alerta
+          <select id="alert-mag">
+            <option value="2.5">≥ 2,5</option><option value="4">≥ 4,0</option><option value="4.5">≥ 4,5</option>
+            <option value="5">≥ 5,0</option><option value="6">≥ 6,0</option>
+          </select>
+        </label>
+        <button id="alerts-toggle" class="btn wide" type="button">Ativar notificações</button>
+        <p id="alerts-status" class="muted"></p>
+        <p class="muted">Alertas locais funcionam enquanto o app está aberto (em segundo plano o Chrome pode atrasar ou suspender). Com o app fechado, só há garantia melhor com Web Push (abaixo); a sincronização periódica é eventual.</p>
+        <p class="muted">O número no ícone (badge) funciona no Chrome/Edge de computador quando suportado. O Chrome no Android não oferece essa API: o Android mostra um ponto no ícone quando há notificação não lida.</p>
+        <button id="push-toggle" class="btn wide" type="button">Ativar Web Push</button>
+        <p id="push-status" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <h2>Perto de mim</h2>
+        <button id="locate" class="btn wide" type="button">Usar minha localização</button>
+        <p id="locate-status" class="muted">A posição fica só na memória deste app e não é enviada a servidores.</p>
+      </div>
+
+      <div class="card">
+        <h2>Acompanhamento contínuo</h2>
+        <label class="switch"><input id="wake" type="checkbox"> Manter a tela acesa</label>
+        <p id="wake-status" class="muted"></p>
+        <p id="sync-status" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <h2>Instalação</h2>
+        <button id="install-settings" class="btn wide" type="button" hidden>Instalar aplicativo</button>
+        <p id="install-status" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <h2>Fonte e aviso</h2>
+        <p>Dados: <a href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener">USGS Earthquake Hazards Program</a>. Mapa: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+        <p id="source-url" class="muted"></p>
+        <p><strong>Uso informativo.</strong> Não substitui a Defesa Civil nem sistemas oficiais de alerta de emergência ou tsunami. Dados podem atrasar, ser revisados ou removidos. Em emergência no Brasil, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="disclaimer">Informativo. Não substitui alertas oficiais. Fonte: USGS.</p>
+
+  <nav class="tabs" aria-label="Seções">
+    <button type="button" data-view="list" aria-current="page">Lista</button>
+    <button type="button" data-view="map">Mapa</button>
+    <button type="button" data-view="settings">Ajustes</button>
+  </nav>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div id="detail-body"></div>
+    <div class="row">
+      <button id="detail-share" class="btn primary" type="button">Compartilhar</button>
+      <button id="detail-map" class="btn" type="button">Ver no mapa</button>
+      <button id="detail-close" class="btn" type="button">Fechar</button>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
