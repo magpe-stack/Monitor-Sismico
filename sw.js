@@ -1,11 +1,11 @@
 /* Service Worker. Ao publicar qualquer alteração, incremente VERSION. */
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const CACHE = 'sismo-shell-v' + VERSION;
 importScripts('config.js', 'js/core.js');
 
 const LOCAL = [
-  './', 'index.html', 'styles.css', 'config.js', 'js/core.js', 'js/app.js', 'js/pwa.js',
+  './', 'index.html', 'styles.css', 'config.js', 'js/core.js', 'js/app.js', 'js/sismografo-core.js', 'js/sismografo.js', 'js/pwa.js',
   'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge-96.png'
 ];
 const CDN = [

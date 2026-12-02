@@ -77,6 +77,27 @@
         <i style="--c:#fb923c"></i>4,5–5,9 <i style="--c:#ef4444"></i>≥6</p>
     </section>
 
+    <section id="view-sensor" class="view" hidden>
+      <div class="card">
+        <h2>Sismógrafo do celular</h2>
+        <p class="muted">Mede a vibração <strong>deste aparelho</strong>. Não mede magnitude, não distingue terremoto de passos, portas ou veículos e não é um alerta. Apoie o celular deitado em piso ou móvel firme, de preferência no carregador. Em um tremor real, proteja-se primeiro e não segure o celular para medir.</p>
+        <label class="field">Sensibilidade
+          <select id="s-sensitivity"><option value="4">Alta (mais disparos falsos)</option><option value="6" selected>Média</option><option value="10">Baixa</option></select>
+        </label>
+        <button id="s-toggle" class="btn primary wide" type="button">Iniciar medição</button>
+        <p id="s-status" class="muted" role="status">Medição parada.</p>
+        <canvas id="s-canvas" role="img" aria-label="Gráfico da vibração medida"></canvas>
+        <dl><dt>Agora (m/s²)</dt><dd id="s-now">—</dd><dt>Pico em 20 s (m/s²)</dt><dd id="s-peak">—</dd><dt>Taxa de leitura</dt><dd id="s-rate">—</dd></dl>
+        <p class="muted">Funciona somente com o app visível; a tela é mantida acesa quando o navegador permite.</p>
+      </div>
+      <div class="card">
+        <h2>Registros neste aparelho</h2>
+        <p id="s-empty" class="muted">Nenhuma vibração registrada. São guardados os 10 registros mais recentes.</p>
+        <ul id="s-records" class="list"></ul>
+        <button id="s-clear" class="btn wide" type="button" hidden>Apagar registros</button>
+      </div>
+    </section>
+
     <section id="view-settings" class="view" hidden>
       <div class="card">
         <h2>Alertas de sismos</h2>
@@ -127,6 +148,7 @@
   <nav class="tabs" aria-label="Seções">
     <button type="button" data-view="list" aria-current="page">Lista</button>
     <button type="button" data-view="map">Mapa</button>
+    <button type="button" data-view="sensor">Sensor</button>
     <button type="button" data-view="settings">Ajustes</button>
   </nav>
 
@@ -143,7 +165,9 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="config.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/sismografo-core.js"></script>
   <script src="js/app.js"></script>
   <script src="js/pwa.js"></script>
+  <script src="js/sismografo.js"></script>
 </body>
 </html>

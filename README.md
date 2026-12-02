@@ -16,6 +16,14 @@ Informativo: não substitui Defesa Civil nem sistemas oficiais de alerta.
 | `server/` | Servidor opcional de Web Push |
 | `tools/serve.mjs` | Servidor local |
 
+## Sismógrafo (aba "Sensor")
+`js/sismografo-core.js` filtra e detecta; `js/sismografo.js` lê o `DeviceMotionEvent`.
+- Calibra por cerca de 12 s com o celular parado e registra quando a média de 0,5 s passa de 4, 6 ou 10 vezes o ruído medido (mínimo 0,05 m/s²).
+- Guarda 10 registros no aparelho (até 5 s antes do disparo, no máximo 60 s depois) e exporta CSV.
+- Não mede magnitude nem intensidade, não confirma terremoto e não envia dados. Os sensores de celular só percebem tremores relativamente fortes ou próximos e não são calibrados.
+- Só funciona com o app visível; exige HTTPS ou localhost.
+- Teste: apoie o celular numa mesa, espere "Monitorando" e dê batidas leves no móvel.
+
 ## Rodar e publicar
 - Local (Node 20+): `node tools/serve.mjs` e abra http://localhost:8080
 - Publicar: envie os arquivos a GitHub Pages, Cloudflare Pages ou Netlify (HTTPS). Caminhos são relativos, então subpastas funcionam.

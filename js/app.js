@@ -176,8 +176,8 @@
 
   function showView(name) {
     state.view = name;
-    for (const v of ['list', 'map', 'settings']) $('view-' + v).hidden = v !== name;
-    $('filters').hidden = name === 'settings';
+    for (const v of ['list', 'map', 'sensor', 'settings']) $('view-' + v).hidden = v !== name;
+    $('filters').hidden = name !== 'list' && name !== 'map';
     document.querySelectorAll('.tabs button').forEach((b) => {
       if (b.dataset.view === name) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
